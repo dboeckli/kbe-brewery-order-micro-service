@@ -20,6 +20,8 @@ public class OrderServiceBootstrap implements CommandLineRunner {
 
     public static final String CUSTOMER_NAME = "Bird Dog Brewing";
 
+    private static final String SEPARATOR = "##################################################################";
+
     private final CustomerRepository customerRepository;
 
     @Override
@@ -31,14 +33,14 @@ public class OrderServiceBootstrap implements CommandLineRunner {
             // create if not found
             Customer savedCustomer = customerRepository.save(Customer.builder().customerName(CUSTOMER_NAME).build());
 
-            log.info("##################################################################");
+            log.info(SEPARATOR);
             log.info("# Saved Customer Id: " + savedCustomer.getId());
-            log.info("##################################################################");
+            log.info(SEPARATOR);
         }
         else {
-            log.info("##################################################################");
+            log.info(SEPARATOR);
             log.info("# Found Customer Id: " + customerOptional.get().getId());
-            log.info("##################################################################");
+            log.info(SEPARATOR);
         }
 
     }

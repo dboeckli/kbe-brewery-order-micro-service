@@ -30,6 +30,8 @@ public class BeerOrderManagerImpl implements BeerOrderManager {
 
     public static final String ORDER_OBJECT_HEADER = "BEER_ORDER";
 
+    private static final String ORDER_NOT_FOUND = "Order Not Found. Id: ";
+
     private final StateMachineFactory<BeerOrderStatusEnum, BeerOrderEventEnum> stateMachineFactory;
 
     private final BeerOrderRepository beerOrderRepository;
@@ -66,7 +68,7 @@ public class BeerOrderManagerImpl implements BeerOrderManager {
             BeerOrder validatedOrder = beerOrderRepository.findById(beerOrderId).get();
 
             sendBeerOrderEvent(validatedOrder, BeerOrderEventEnum.ALLOCATE_ORDER);
-        }, () -> log.error("Order Not Found. Id: " + beerOrderId));
+        }, () -> log.error(ORDER_NOT_FOUND + beerOrderId));
     }
 
     public void awaitForStatus(UUID beerOrderId, BeerOrderStatusEnum statusEnum) {
@@ -96,8 +98,10 @@ public class BeerOrderManagerImpl implements BeerOrderManager {
                     log.debug("Sleeping for retry");
                     Thread.sleep(200);
                 }
-                catch (Exception e) {
-                    log.info("Did not found order {} with status {}. Retry", beerOrderId, statusEnum);
+                catch (InterruptedException _) {
+                    Thread.currentThread().interrupt();
+                    log.info("Interrupted while waiting for order {} with status {}.", beerOrderId, statusEnum);
+                    break;
                 }
             }
         }
@@ -111,7 +115,7 @@ public class BeerOrderManagerImpl implements BeerOrderManager {
 
         beerOrderRepository.findById(beerOrderId)
             .ifPresentOrElse(beerOrder -> sendBeerOrderEvent(beerOrder, BeerOrderEventEnum.VALIDATION_FAILED),
-                    () -> log.error("Order Not Found. Id: " + beerOrderId));
+                    () -> log.error(ORDER_NOT_FOUND + beerOrderId));
     }
 
     @Override
@@ -123,7 +127,7 @@ public class BeerOrderManagerImpl implements BeerOrderManager {
             sendBeerOrderEvent(beerOrder, BeerOrderEventEnum.ALLOCATION_SUCCESS);
             awaitForStatus(beerOrder.getId(), BeerOrderStatusEnum.ALLOCATED);
             updateAllocatedQty(beerOrderDto);
-        }, () -> log.error("Order Not Found. Id: " + beerOrderDto.getId()));
+        }, () -> log.error(ORDER_NOT_FOUND + beerOrderDto.getId()));
     }
 
     @Override
@@ -132,7 +136,7 @@ public class BeerOrderManagerImpl implements BeerOrderManager {
             sendBeerOrderEvent(beerOrder, BeerOrderEventEnum.ALLOCATION_NO_INVENTORY);
             awaitForStatus(beerOrder.getId(), BeerOrderStatusEnum.PENDING_INVENTORY);
             updateAllocatedQty(beerOrderDto);
-        }, () -> log.error("Order Not Found. Id: " + beerOrderDto.getId()));
+        }, () -> log.error(ORDER_NOT_FOUND + beerOrderDto.getId()));
     }
 
     private void updateAllocatedQty(BeerOrderDto beerOrderDto) {
@@ -145,28 +149,28 @@ public class BeerOrderManagerImpl implements BeerOrderManager {
                 }));
 
             beerOrderRepository.saveAndFlush(allocatedOrder);
-        }, () -> log.error("Order Not Found. Id: " + beerOrderDto.getId()));
+        }, () -> log.error(ORDER_NOT_FOUND + beerOrderDto.getId()));
     }
 
     @Override
     public void beerOrderAllocationFailed(BeerOrderDto beerOrderDto) {
         beerOrderRepository.findById(beerOrderDto.getId())
             .ifPresentOrElse(beerOrder -> sendBeerOrderEvent(beerOrder, BeerOrderEventEnum.ALLOCATION_FAILED),
-                    () -> log.error("Order Not Found. Id: " + beerOrderDto.getId()));
+                    () -> log.error(ORDER_NOT_FOUND + beerOrderDto.getId()));
     }
 
     @Override
     public void pickupBeerOrder(UUID beerOrderId) {
         beerOrderRepository.findById(beerOrderId)
             .ifPresentOrElse(beerOrder -> sendBeerOrderEvent(beerOrder, BeerOrderEventEnum.BEER_ORDER_PICKED_UP),
-                    () -> log.error("Order Not Found. Id: " + beerOrderId));
+                    () -> log.error(ORDER_NOT_FOUND + beerOrderId));
     }
 
     @Override
     public void cancelOrder(UUID beerOrderId) {
         beerOrderRepository.findById(beerOrderId)
             .ifPresentOrElse(beerOrder -> sendBeerOrderEvent(beerOrder, BeerOrderEventEnum.CANCEL_ORDER),
-                    () -> log.error("Order Not Found. Id: " + beerOrderId));
+                    () -> log.error(ORDER_NOT_FOUND + beerOrderId));
     }
 
     private void sendBeerOrderEvent(BeerOrder beerOrder, BeerOrderEventEnum event) {

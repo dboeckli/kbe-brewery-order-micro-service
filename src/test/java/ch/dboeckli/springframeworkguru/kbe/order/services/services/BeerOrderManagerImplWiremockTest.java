@@ -6,7 +6,6 @@ import ch.dboeckli.springframeworkguru.kbe.order.services.domain.BeerOrderStatus
 import ch.dboeckli.springframeworkguru.kbe.order.services.domain.Customer;
 import ch.dboeckli.springframeworkguru.kbe.order.services.repositories.BeerOrderRepository;
 import ch.dboeckli.springframeworkguru.kbe.order.services.repositories.CustomerRepository;
-import ch.dboeckli.springframeworkguru.kbe.order.services.services.beer.BeerServiceImpl;
 import ch.dboeckli.springframeworkguru.kbe.order.services.services.beerorder.BeerOrderManager;
 import ch.guru.springframework.kbe.lib.dto.BeerDto;
 import ch.guru.springframework.kbe.lib.dto.BeerPagedList;
@@ -18,7 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -26,7 +24,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.wiremock.spring.ConfigureWireMock;
 import org.wiremock.spring.EnableWireMock;
 import org.wiremock.spring.InjectWireMock;
@@ -44,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @SpringBootTest
-@EnableWireMock({ @ConfigureWireMock(filesUnderDirectory = "src/test/resources/wiremock") })
+@EnableWireMock(@ConfigureWireMock(filesUnderDirectory = "src/test/resources/wiremock"))
 @ActiveProfiles("wiremock")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @Slf4j
@@ -76,7 +74,13 @@ class BeerOrderManagerImplWiremockTest {
     UUID beerIdSecond = UUID.randomUUID();
 
     @Autowired
-    private RestTemplateBuilder restTemplateBuilder;
+    private RestClient.Builder restClientBuilder;
+
+    @Value("${sfg.brewery.beer-service.by-id-path}")
+    private String beerPath;
+
+    @Value("${sfg.brewery.beer-service.list-path}")
+    private String listBeerPath;
 
     @Value("${wiremock.server.baseUrl}")
     private String wireMockUrl;
@@ -154,8 +158,8 @@ class BeerOrderManagerImplWiremockTest {
     @Order(4)
     void testBeerOrderAllocationFailed() {
         BeerDto beerDto = BeerDto.builder().id(beerIdFirst).upc("1234").build();
-        wireMockServer.stubFor(get(BeerServiceImpl.BEER_PATH_V1 + beerIdFirst.toString())
-            .willReturn(okJson(objectMapper.writeValueAsString(beerDto))));
+        wireMockServer.stubFor(
+                get(beerPath + beerIdFirst.toString()).willReturn(okJson(objectMapper.writeValueAsString(beerDto))));
 
         BeerOrder orderToSave = createBeerOrder();
         orderToSave.setCustomerRef("allocation-fail");
@@ -215,8 +219,8 @@ class BeerOrderManagerImplWiremockTest {
                 mapping.getResponse().getBody()));
 
         String url = wireMockUrl + "/__admin/";
-        RestTemplate restTemplate = restTemplateBuilder.build();
-        HttpStatusCode statusCode = restTemplate.getForEntity(url, String.class).getStatusCode();
+        RestClient restClient = restClientBuilder.build();
+        HttpStatusCode statusCode = restClient.get().uri(url).retrieve().toEntity(String.class).getStatusCode();
 
         assertThat(statusCode).isEqualTo(HttpStatus.OK);
     }
@@ -225,12 +229,12 @@ class BeerOrderManagerImplWiremockTest {
         BeerDto beerDtoFirst = BeerDto.builder().id(beerIdFirst).upc("1234").build();
         BeerDto beerDtoSecond = BeerDto.builder().id(beerIdSecond).upc("5678").build();
 
-        wireMockServer.stubFor(get(BeerServiceImpl.BEER_PATH_V1 + beerIdFirst.toString())
+        wireMockServer.stubFor(get(beerPath + beerIdFirst.toString())
             .willReturn(okJson(objectMapper.writeValueAsString(beerDtoFirst))));
-        log.info("#### Stub created for : " + BeerServiceImpl.BEER_PATH_V1 + beerIdFirst.toString());
-        wireMockServer.stubFor(get(BeerServiceImpl.BEER_PATH_V1 + beerIdSecond.toString())
+        log.info("#### Stub created for : " + beerPath + beerIdFirst.toString());
+        wireMockServer.stubFor(get(beerPath + beerIdSecond.toString())
             .willReturn(okJson(objectMapper.writeValueAsString(beerDtoSecond))));
-        log.info("#### Stub created for : " + BeerServiceImpl.BEER_PATH_V1 + beerIdSecond.toString());
+        log.info("#### Stub created for : " + beerPath + beerIdSecond.toString());
 
         // Create a list of BeerDto object
         BeerPagedList beerPagedList = new BeerPagedList(
@@ -238,9 +242,8 @@ class BeerOrderManagerImplWiremockTest {
                         BeerDto.builder().id(beerIdSecond).upc(beerDtoSecond.getUpc()).build()),
                 PageRequest.of(0, 25), 2);
 
-        wireMockServer.stubFor(get(BeerServiceImpl.LIST_BEER_PATH_V1)
-            .willReturn(okJson(objectMapper.writeValueAsString(beerPagedList))));
-        log.info("#### Stub created for : " + BeerServiceImpl.LIST_BEER_PATH_V1);
+        wireMockServer.stubFor(get(listBeerPath).willReturn(okJson(objectMapper.writeValueAsString(beerPagedList))));
+        log.info("#### Stub created for : " + listBeerPath);
 
         // Now we are printing out all stubs:
         log.info("### Registered stubs:");
