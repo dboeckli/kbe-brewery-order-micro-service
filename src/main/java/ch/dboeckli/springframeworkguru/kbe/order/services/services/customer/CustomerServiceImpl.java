@@ -11,8 +11,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.stream.Collectors;
-
 /**
  * Created by jt on 3/7/20.
  */
@@ -30,8 +28,7 @@ public class CustomerServiceImpl implements CustomerService {
 
         Page<Customer> customerPage = customerRepository.findAll(pageable);
 
-        return new CustomerPagedList(
-                customerPage.stream().map(customerMapper::customerToDto).collect(Collectors.toList()),
+        return new CustomerPagedList(customerPage.stream().map(customerMapper::customerToDto).toList(),
                 PageRequest.of(customerPage.getPageable().getPageNumber(), customerPage.getPageable().getPageSize()),
                 customerPage.getTotalElements());
     }

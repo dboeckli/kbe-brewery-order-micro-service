@@ -6,14 +6,14 @@ import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.core5.util.Timeout;
-import org.springframework.cloud.client.loadbalancer.RestTemplateCustomizer;
+import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 @Component
-public class BlockingRestTemplateCustomizer implements RestTemplateCustomizer {
+public class BlockingRestClientCustomizer implements RestClientCustomizer {
 
     public ClientHttpRequestFactory clientHttpRequestFactory() {
         PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager();
@@ -35,8 +35,8 @@ public class BlockingRestTemplateCustomizer implements RestTemplateCustomizer {
     }
 
     @Override
-    public void customize(RestTemplate restTemplate) {
-        restTemplate.setRequestFactory(this.clientHttpRequestFactory());
+    public void customize(RestClient.Builder restClientBuilder) {
+        restClientBuilder.requestFactory(this.clientHttpRequestFactory());
     }
 
 }

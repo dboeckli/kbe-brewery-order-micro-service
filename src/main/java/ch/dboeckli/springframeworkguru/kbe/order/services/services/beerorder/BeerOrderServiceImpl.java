@@ -36,7 +36,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -59,9 +58,8 @@ public class BeerOrderServiceImpl implements BeerOrderService {
             Page<BeerOrder> beerOrderPage = beerOrderRepository.findAllByCustomer(customerOptional.get(), pageable);
 
             return new BeerOrderPagedList(
-                    beerOrderPage.stream().map(beerOrderMapper::beerOrderToDto).collect(Collectors.toList()),
-                    PageRequest.of(beerOrderPage.getPageable().getPageNumber(),
-                            beerOrderPage.getPageable().getPageSize()),
+                    beerOrderPage.stream().map(beerOrderMapper::beerOrderToDto).toList(), PageRequest
+                        .of(beerOrderPage.getPageable().getPageNumber(), beerOrderPage.getPageable().getPageSize()),
                     beerOrderPage.getTotalElements());
         }
         else {
@@ -119,7 +117,8 @@ public class BeerOrderServiceImpl implements BeerOrderService {
             return beerOrder;
         }
         else {
-            throw new RuntimeException("Customer Not Found");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "BeerOrder Not Found for Customer. UUID: " + orderId);
         }
     }
 

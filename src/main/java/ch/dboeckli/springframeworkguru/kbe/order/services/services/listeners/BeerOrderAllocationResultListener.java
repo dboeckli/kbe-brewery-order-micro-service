@@ -22,15 +22,18 @@ public class BeerOrderAllocationResultListener {
 
         log.info("Validation Result for Allocated Beer Order: {}", result);
 
-        if (!result.getAllocationError() && !result.getPendingInventory()) {
+        boolean allocationError = Boolean.TRUE.equals(result.getAllocationError());
+        boolean pendingInventory = Boolean.TRUE.equals(result.getPendingInventory());
+
+        if (!allocationError && !pendingInventory) {
             // allocated normally
             beerOrderManager.beerOrderAllocationPassed(result.getBeerOrderDto());
         }
-        else if (!result.getAllocationError() && result.getPendingInventory()) {
+        else if (!allocationError) {
             // pending inventory
             beerOrderManager.beerOrderAllocationPendingInventory(result.getBeerOrderDto());
         }
-        else if (result.getAllocationError()) {
+        else {
             // allocation error
             beerOrderManager.beerOrderAllocationFailed(result.getBeerOrderDto());
         }

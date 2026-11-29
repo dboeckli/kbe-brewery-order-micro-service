@@ -3,9 +3,8 @@ package ch.dboeckli.springframeworkguru.kbe.order.services.services.beer;
 import ch.guru.springframework.kbe.lib.dto.BeerDto;
 import ch.guru.springframework.kbe.lib.dto.BeerPagedList;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -13,36 +12,44 @@ import java.util.UUID;
 @Service
 public class BeerServiceImpl implements BeerService {
 
-    public static final String LIST_BEER_PATH_V1 = "/api/v1/beer";
-
-    public static final String BEER_PATH_V1 = "/api/v1/beer/";
-
-    public static final String BEER_UPC_PATH_V1 = "/api/v1/beerUpc/";
-
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
 
     private final String beerServiceHost;
 
-    public BeerServiceImpl(RestTemplateBuilder restTemplateBuilder,
-            @Value("${sfg.brewery.beer-service-host}") String beerServiceHost) {
-        this.restTemplate = restTemplateBuilder.build();
+    private final String listBeerPath;
+
+    private final String beerPath;
+
+    private final String beerUpcPath;
+
+    public BeerServiceImpl(RestClient.Builder restClientBuilder,
+            @Value("${sfg.brewery.beer-service-host}") String beerServiceHost,
+            @Value("${sfg.brewery.beer-service.list-path}") String listBeerPath,
+            @Value("${sfg.brewery.beer-service.by-id-path}") String beerPath,
+            @Value("${sfg.brewery.beer-service.by-upc-path}") String beerUpcPath) {
+        this.restClient = restClientBuilder.build();
         this.beerServiceHost = beerServiceHost;
+        this.listBeerPath = listBeerPath;
+        this.beerPath = beerPath;
+        this.beerUpcPath = beerUpcPath;
     }
 
     @Override
     public Optional<BeerDto> getBeerById(UUID uuid) {
-        return Optional
-            .ofNullable(restTemplate.getForObject(beerServiceHost + BEER_PATH_V1 + uuid.toString(), BeerDto.class));
+        return Optional.ofNullable(
+                restClient.get().uri(beerServiceHost + beerPath + uuid.toString()).retrieve().body(BeerDto.class));
     }
 
     @Override
     public Optional<BeerDto> getBeerByUpc(String upc) {
-        return Optional.ofNullable(restTemplate.getForObject(beerServiceHost + BEER_UPC_PATH_V1 + upc, BeerDto.class));
+        return Optional
+            .ofNullable(restClient.get().uri(beerServiceHost + beerUpcPath + upc).retrieve().body(BeerDto.class));
     }
 
     @Override
     public Optional<BeerPagedList> getListofBeers() {
-        return Optional.ofNullable(restTemplate.getForObject(beerServiceHost + LIST_BEER_PATH_V1, BeerPagedList.class));
+        return Optional
+            .ofNullable(restClient.get().uri(beerServiceHost + listBeerPath).retrieve().body(BeerPagedList.class));
     }
 
 }

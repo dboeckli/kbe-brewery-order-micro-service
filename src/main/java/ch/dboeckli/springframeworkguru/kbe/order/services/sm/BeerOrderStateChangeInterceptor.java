@@ -5,10 +5,8 @@ import ch.dboeckli.springframeworkguru.kbe.order.services.domain.BeerOrderEventE
 import ch.dboeckli.springframeworkguru.kbe.order.services.domain.BeerOrderStatusEnum;
 import ch.dboeckli.springframeworkguru.kbe.order.services.repositories.BeerOrderRepository;
 import ch.dboeckli.springframeworkguru.kbe.order.services.services.beerorder.BeerOrderManagerImpl;
-import ch.dboeckli.springframeworkguru.kbe.order.services.web.mappers.DateMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.messaging.Message;
 import org.springframework.statemachine.StateMachine;
 import org.springframework.statemachine.state.State;
@@ -31,10 +29,6 @@ public class BeerOrderStateChangeInterceptor
 
     private final BeerOrderRepository beerOrderRepository;
 
-    private final RestTemplateBuilder restTemplateBuilder;
-
-    private final DateMapper dateMapper = new DateMapper();
-
     @Transactional
     @Override
     public void preStateChange(State<BeerOrderStatusEnum, BeerOrderEventEnum> state,
@@ -53,41 +47,5 @@ public class BeerOrderStateChangeInterceptor
                 beerOrderRepository.saveAndFlush(beerOrder);
             });
     }
-
-    // @Override
-    // public void postStateChange(State<BeerOrderStatusEnum, BeerOrderEventEnum> state,
-    // Message<BeerOrderEventEnum> message, Transition<BeerOrderStatusEnum,
-    // BeerOrderEventEnum> transition, StateMachine<BeerOrderStatusEnum,
-    // BeerOrderEventEnum> stateMachine) {
-    // log.debug("Post State Change");
-    //
-    // BeerOrder beerOrder = stateMachine.getExtendedState()
-    // .get(ORDER_OBJECT_HEADER, BeerOrder.class);
-    //
-    // try{
-    // if (beerOrder.getOrderStatusCallbackUrl() != null) {
-    //
-    // OrderStatusUpdate update = OrderStatusUpdate.builder()
-    // .id(beerOrder.getId())
-    // .orderId(beerOrder.getId())
-    // .version(beerOrder.getVersion() != null ? beerOrder.getVersion().intValue() : null)
-    // .createdDate(dateMapper.asOffsetDateTime(beerOrder.getCreatedDate()))
-    // .lastModifiedDate(dateMapper.asOffsetDateTime(beerOrder.getLastModifiedDate()))
-    // .orderStatus(beerOrder.getOrderStatus() != null ?
-    // beerOrder.getOrderStatus().toString() : null)
-    // .customerRef(beerOrder.getCustomerRef())
-    // .build();
-    //
-    // log.debug("Posting to callback url");
-    // RestTemplate restTemplate = restTemplateBuilder.build();
-    // restTemplate.postForObject(beerOrder.getOrderStatusCallbackUrl(), update,
-    // String.class);
-    // }
-    // } catch (Throwable t){
-    // log.error("Error Preforming callback for order: " + beerOrder.getId(), t);
-    // }
-    //
-    // log.debug("Post State change complete");
-    // }
 
 }

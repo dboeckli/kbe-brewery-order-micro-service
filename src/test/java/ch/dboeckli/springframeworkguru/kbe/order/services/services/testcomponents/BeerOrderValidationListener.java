@@ -29,7 +29,6 @@ public class BeerOrderValidationListener {
     @JmsListener(destination = "${sfg.brewery.queues.validate-order}")
     public void listen(Message message) throws JMSException {
         log.info("Beer Order Validation Mock received request: {}", message);
-        // await().atLeast(1L, TimeUnit.SECONDS).until(() -> true);
 
         String jsonString = message.getBody(String.class);
         JsonNode event = objectMapper.readTree(jsonString);
