@@ -173,6 +173,10 @@ logging:
 sfg:
   brewery:
     beer-service-host: http://localhost:8080
+    beer-service:
+      list-path: /api/v1/beer
+      by-id-path: /api/v1/beer/
+      by-upc-path: /api/v1/beerUpc/
     queues:
       validate-order: validate-order
       validate-order-result: validate-order-result

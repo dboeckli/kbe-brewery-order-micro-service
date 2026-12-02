@@ -15,6 +15,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Created by jt on 2019-09-29.
@@ -43,10 +44,10 @@ public class TastingRoomService {
             BeerOrderLine line = BeerOrderLine.builder()
                 .beerId(beerId.toString())
                 .beerOrder(beerOrder)
-                .orderQuantity(new Random().nextInt(5) + 1) // zero based
+                .orderQuantity(ThreadLocalRandom.current().nextInt(5) + 1) // zero based
                 .build();
 
-            Set<BeerOrderLine> lines = new HashSet<>(1);
+            Set<BeerOrderLine> lines = HashSet.newHashSet(1);
             lines.add(line);
 
             beerOrder.setBeerOrderLines(lines);
@@ -66,7 +67,7 @@ public class TastingRoomService {
             if (!beerPagedList.getContent().isEmpty()) {
                 List<BeerDto> dtoList = beerPagedList.getContent();
 
-                int k = new Random().nextInt(dtoList.size());
+                int k = ThreadLocalRandom.current().nextInt(dtoList.size());
 
                 return Optional.of(dtoList.get(k).getId());
             }

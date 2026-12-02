@@ -64,7 +64,7 @@ class BeerOrderControllerTest {
     static final UUID customerId = UUID.randomUUID();
     static final UUID orderId = UUID.randomUUID();
     static final UUID beerId = UUID.randomUUID();
-    static final String callbackUrl = "http://example.com";
+    static final String CALLBACK_URL = "http://example.com";
     static final String OAC_SPEC = "https://raw.githubusercontent.com/sfg-beer-works/brewery-api/master/spec/openapi.yaml";
 
     @Mock
@@ -141,11 +141,6 @@ class BeerOrderControllerTest {
             .andExpect(jsonPath("$.customerId", is(customerId.toString())))
             .andExpect(jsonPath("$.beerOrderLines", hasSize(1)))
             .andExpect(jsonPath("$.beerOrderLines[0].beerId", is(beerId.toString())));
-        // TODO: validation is failing here
-        // .andExpect(header().string("Location", containsString("/api/v1/customers/" +
-        // customerId + "/orders/")));
-        // Removed OpenAPI validation for this specific endpoint
-        // .andExpect(openApi().isValid(OAC_SPEC));
 
         then(beerOrderService).should().placeOrder(any(UUID.class), any(BeerOrderDto.class));
 
@@ -177,7 +172,7 @@ class BeerOrderControllerTest {
         return BeerOrderDto.builder()
             .customerId(customerId)
             .customerRef("123")
-            .orderStatusCallbackUrl(callbackUrl)
+            .orderStatusCallbackUrl(CALLBACK_URL)
             .beerOrderLines(orderLines)
             .build();
     }

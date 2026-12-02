@@ -23,7 +23,7 @@ public class BeerOrderValidationResultListener {
     public void listen(BeerOrderValidationResult result) {
         log.info("Validation Result for Beer Order: {}", result);
         final UUID beerOrderId = result.getBeerOrderId();
-        if (result.getIsValid()) {
+        if (Boolean.TRUE.equals(result.getIsValid())) {
             beerOrderManager.beerOrderPassedValidation(beerOrderId);
         }
         else {

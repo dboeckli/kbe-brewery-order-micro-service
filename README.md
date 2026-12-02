@@ -1,5 +1,13 @@
 # KBE Brewery — Order Microservice
 
+[![Maven Build](https://github.com/dboeckli/kbe-brewery-order-micro-service/actions/workflows/maven-build.yml/badge.svg)](https://github.com/dboeckli/kbe-brewery-order-micro-service/actions/workflows/maven-build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_kbe-brewery-order-micro-service&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=dboeckli_kbe-brewery-order-micro-service)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_kbe-brewery-order-micro-service&metric=coverage)](https://sonarcloud.io/summary/new_code?id=dboeckli_kbe-brewery-order-micro-service)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_kbe-brewery-order-micro-service&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_kbe-brewery-order-micro-service)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_kbe-brewery-order-micro-service&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_kbe-brewery-order-micro-service)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_kbe-brewery-order-micro-service&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_kbe-brewery-order-micro-service)
+
 Spring Boot 4 / Spring Framework 6 order microservice (Java 25). Exposes an order REST API, backed by
 MySQL (JPA) and Artemis (JMS), with a state-machine driven order workflow that integrates with the
 `kbe-brewery-beer-micro-service` (order validation) and `kbe-brewery-inventory-micro-service`
@@ -204,38 +212,17 @@ repo, starts opencode, and connects the IntelliJ MCP server.
 Allow the kit source (GitHub without cloning):
 
 ```powershell
-sbx settings set kit.allowedSources --% "[\"docker.io/\",\"codeberg.org/dboeckli/\"]"
+sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\",\"codeberg.org/dboeckli/\"]"
 ```
 
 Start a new sandbox:
 
 ```powershell
-sbx run opencode `
-    --kit "git+https://codeberg.org/dboeckli/opencode-sandbox-kit.git#dir=opencode-agent" `
-    --template docker.cloudsmith.io/dboeckli/sbx/sbx-opencode-tooling:latest `
+sbx run docker.io/domboeckli/sbx-opencode:latest `
     --skills=off `
-    --static-mcp idea `
+    --static-mcp idea,k8s,docker `
     . `
     "C:\development\maven-repo:ro"
-```
-
-Start the sandbox with Kubernetes support:
-
-```powershell
-sbx run opencode `
-    --kit "git+https://codeberg.org/dboeckli/opencode-sandbox-kit.git#dir=opencode-agent" `
-    --template docker.cloudsmith.io/dboeckli/sbx/sbx-opencode-tooling:latest `
-    --skills=off `
-    --static-mcp idea `
-    . `
-    "$env:USERPROFILE\.kube:ro" `
-    "C:\development\maven-repo:ro"
-```
-
-Apply the kit to an existing sandbox (restarts the sandbox, VM state is kept):
-
-```powershell
-sbx kit add opencode-kbe-brewery-order-micro-service "git+https://codeberg.org/dboeckli/opencode-sandbox-kit.git#dir=opencode-agent"
 ```
 
 ### Start the app
@@ -263,3 +250,8 @@ Contributions to improve this template are welcome. Please follow the standard G
 3. Commit your changes
 4. Push to the branch
 5. Create a new Pull Request
+
+## Credits
+
+Many thanks to **John Thompson** ([@springframeworkguru](https://github.com/springframeworkguru), [springframework.guru](https://springframework.guru))
+for his excellent Spring Framework / Spring Boot courses on Udemy.

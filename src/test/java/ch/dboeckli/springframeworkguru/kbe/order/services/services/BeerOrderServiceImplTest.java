@@ -31,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -51,7 +51,7 @@ class BeerOrderServiceImplTest extends BaseServiceTest {
         BeerOrderPagedList pagedList = beerOrderService.listOrders(testCustomer.getId(), PageRequest.of(0, 25));
 
         assertThat(pagedList.getTotalElements()).isGreaterThanOrEqualTo(3L);
-        assertThat(pagedList.getContent().size()).isGreaterThanOrEqualTo(3);
+        assertThat(pagedList.getContent()).hasSizeGreaterThanOrEqualTo(3);
     }
 
     @Test
